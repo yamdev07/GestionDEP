@@ -18,6 +18,13 @@ export const PLANS: Record<
  */
 export const SAAS_LAUNCH = new Date("2026-11-25T00:00:00Z");
 
+/**
+ * Mise en place du paywall : les comptes créés AVANT cette date gardent leur
+ * accès actuel (gratuit inclus). Les comptes créés À PARTIR de cette date
+ * doivent avoir un abonnement payant actif pour accéder à l'app.
+ */
+export const PAYWALL_SINCE = new Date("2026-12-01T00:00:00Z");
+
 /** Limites du plan Gratuit (rang 0) — volontairement serrées pour inciter à passer payant. */
 export const FREE_LIMITS = {
   accounts: 1,

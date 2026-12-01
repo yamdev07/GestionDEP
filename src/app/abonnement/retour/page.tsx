@@ -45,7 +45,7 @@ export default async function PaymentReturnPage({
   }[state];
 
   return (
-    <AppShell>
+    <AppShell gate={false}>
       <div className="mx-auto max-w-md space-y-5 pt-6">
         <Card className="flex flex-col items-center gap-3 text-center">
           {view.icon}

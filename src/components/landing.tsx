@@ -182,7 +182,7 @@ export function Landing() {
             href="/register"
             className="gradient-primary flex h-12 w-full items-center justify-center gap-2 rounded-2xl px-6 text-base font-semibold text-white shadow-lg shadow-primary/25 transition active:scale-[0.99] sm:w-auto"
           >
-            Commencer gratuitement <ArrowRight className="h-5 w-5" />
+            Créer mon compte <ArrowRight className="h-5 w-5" />
           </Link>
           <Link
             href="#fonctionnalites"
@@ -382,7 +382,7 @@ export function Landing() {
             href="/register"
             className="gradient-primary mt-5 inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 font-semibold text-white shadow-lg shadow-primary/25 transition active:scale-[0.99]"
           >
-            Commencer gratuitement <ArrowRight className="h-5 w-5" />
+            Créer mon compte <ArrowRight className="h-5 w-5" />
           </Link>
           <p className="mt-3 text-xs text-muted">
             Quelques étapes suffisent pour commencer.
