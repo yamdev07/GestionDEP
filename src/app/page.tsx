@@ -17,6 +17,7 @@ import { getUpcomingRecurring } from "@/lib/forecast";
 import { BudgetAlerts } from "@/components/budget-alerts";
 import { AlertNotifier } from "@/components/alert-notifier";
 import { MonthResetBanner } from "@/components/month-reset-banner";
+import { MonthChoiceCard } from "@/components/month-choice-card";
 import { ForecastCard } from "@/components/forecast-card";
 import { accountTypeIcon } from "@/lib/account-types";
 import { AppShell } from "@/components/app-shell";
@@ -70,6 +71,23 @@ export default async function DashboardPage() {
     month: "long",
     year: "numeric",
   });
+
+  // Choix mensuel en attente : un nouveau mois a commencé, l'utilisateur avait
+  // de l'activité avant, et il n'a pas encore choisi (cumuler / repartir).
+  const prevMonthKey = addMonthKey(currentMonthKey, -1);
+  const [prevClosure, priorActivityCount] = await Promise.all([
+    prisma.monthClosure.findUnique({
+      where: { userId_period: { userId, period: prevMonthKey } },
+      select: { id: true },
+    }),
+    prisma.transaction.count({ where: { userId, date: { lt: monthStart } } }),
+  ]);
+  const monthDecisionPending = !prevClosure && priorActivityCount > 0;
+  const prevMonthLabel = new Date(
+    now.getFullYear(),
+    now.getMonth() - 1,
+    1,
+  ).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
   const [monthTx, recent, accounts, accountGroups] = await Promise.all([
     prisma.transaction.findMany({
@@ -167,7 +185,15 @@ export default async function DashboardPage() {
           currency={currency}
         />
 
-        <MonthResetBanner period={currentMonthKey} count={rolledOverCount} />
+        {monthDecisionPending ? (
+          <MonthChoiceCard
+            prevLabel={prevMonthLabel}
+            availableCents={totalAvailableCents}
+            currency={currency}
+          />
+        ) : (
+          <MonthResetBanner period={currentMonthKey} count={rolledOverCount} />
+        )}
         <BudgetAlerts alerts={budgetAlerts} currency={currency} />
         <AlertNotifier
           alerts={budgetAlerts.map((a) => ({
@@ -233,24 +259,31 @@ export default async function DashboardPage() {
         </Card>
 
         {/* Épargne */}
-        <Link href="/epargne" className="block">
-          <Card className="flex items-center gap-3 transition hover:bg-surface-muted">
-            <span
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-              style={{ color: "var(--primary)", backgroundColor: "color-mix(in srgb, var(--primary) 12%, transparent)" }}
+        <Card>
+          <div className="flex items-center gap-3">
+            <Link href="/epargne" className="flex min-w-0 flex-1 items-center gap-3">
+              <span
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                style={{ color: "var(--primary)", backgroundColor: "color-mix(in srgb, var(--primary) 12%, transparent)" }}
+              >
+                <PiggyBank className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted">Mon argent mis de côté</p>
+                <p className="text-lg font-bold tabular-nums">
+                  {formatMoney(savedCents, currency)}
+                </p>
+              </div>
+            </Link>
+            <Link
+              href="/epargne"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/15"
             >
-              <PiggyBank className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm text-muted">Mon argent mis de côté</p>
-              <p className="text-lg font-bold tabular-nums">
-                {formatMoney(savedCents, currency)}
-              </p>
-            </div>
-            <span className="shrink-0 text-xs text-muted">Gérer</span>
-            <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
-          </Card>
-        </Link>
+              <PiggyBank className="h-4 w-4" />
+              Mettre de côté
+            </Link>
+          </div>
+        </Card>
 
         {/* Répartition */}
         <Card>
