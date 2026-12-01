@@ -10,10 +10,16 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// Type d'une opération : une entrée d'argent (revenu) ou une sortie (dépense).
+/// Type d'une opération :
+/// - INCOME / EXPENSE : vraie entrée / sortie d'argent (comptée dans les stats).
+/// - TRANSFER_IN / TRANSFER_OUT : les deux jambes d'un virement entre comptes
+///   (ex: mettre de côté sur l'épargne). Jamais comptées comme revenu/dépense,
+///   mais affectent bien le solde des comptes concernés.
 enum TransactionType {
   INCOME
   EXPENSE
+  TRANSFER_IN
+  TRANSFER_OUT
 }
 
 /// Fréquence d'une opération récurrente (fonction Premium).
@@ -28,6 +34,7 @@ enum AccountType {
   CASH // Espèces
   MOBILE_MONEY // Wave, Orange Money, MoMo…
   BANK // Compte bancaire
+  SAVINGS // Épargne (argent mis de côté, hors "argent disponible")
   OTHER // Autre
 }
 
@@ -235,6 +242,8 @@ model Transaction {
   userId      String
   categoryId  String?
   accountId   String?
+  // Lie les deux jambes d'un même virement (TRANSFER_IN + TRANSFER_OUT).
+  transferId  String?
   createdAt   DateTime        @default(now())
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -245,6 +254,7 @@ model Transaction {
   @@index([userId, type])
   @@index([categoryId])
   @@index([accountId])
+  @@index([transferId])
 }
 
 /// Opération récurrente (Premium) : modèle qui génère automatiquement des

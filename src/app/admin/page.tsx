@@ -53,7 +53,8 @@ export default async function AdminPage() {
     const s = sums.get(g.userId) ?? { income: 0, expense: 0 };
     const amount = g._sum.amountCents ?? 0;
     if (g.type === "INCOME") s.income += amount;
-    else s.expense += amount;
+    else if (g.type === "EXPENSE") s.expense += amount;
+    // Les virements (TRANSFER_IN/OUT) ne sont ni revenu ni dépense : ignorés.
     sums.set(g.userId, s);
   }
 

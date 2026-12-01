@@ -89,7 +89,8 @@ export default async function StatsPage() {
       5 - (now.getFullYear() * 12 + now.getMonth() - (d.getFullYear() * 12 + d.getMonth()));
     if (idx >= 0 && idx < 6) {
       if (t.type === "INCOME") months[idx].income += t.amountCents;
-      else months[idx].expense += t.amountCents;
+      else if (t.type === "EXPENSE") months[idx].expense += t.amountCents;
+      // Les virements sont exclus de la tendance revenus/dépenses.
     }
   }
   const maxMonth = Math.max(1, ...months.map((m) => Math.max(m.income, m.expense)));

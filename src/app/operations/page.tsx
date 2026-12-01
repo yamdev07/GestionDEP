@@ -38,7 +38,8 @@ export default async function OperationsPage({
       ? { type: "INCOME" as const }
       : filter === "expense"
         ? { type: "EXPENSE" as const }
-        : {}),
+        : // Par défaut : revenus + dépenses (les virements internes sont exclus).
+          { type: { in: ["INCOME", "EXPENSE"] as ("INCOME" | "EXPENSE")[] } }),
   };
 
   const transactions = await prisma.transaction.findMany({
