@@ -128,13 +128,20 @@ export async function getOrCreateSavingsAccount(userId: string) {
  * opérations existantes encore sans compte. Idempotent et peu coûteux.
  */
 export async function ensureDefaultAccount(userId: string): Promise<void> {
-  const count = await prisma.account.count({ where: { userId } });
+  // On garantit au moins un compte COURANT (hors épargne) : sinon l'utilisateur
+  // n'aurait aucun compte pour son « argent disponible », et ses opérations
+  // iraient par défaut sur l'épargne.
+  const count = await prisma.account.count({
+    where: { userId, type: { not: "SAVINGS" } },
+  });
   if (count > 0) return;
 
   const account = await prisma.account.create({
     data: { userId, name: "Argent liquide", type: "CASH", color: "#6d28d9" },
   });
 
+  // Rattache les opérations restées sans compte (ex: après suppression d'un
+  // compte) au compte courant par défaut.
   await prisma.transaction.updateMany({
     where: { userId, accountId: null },
     data: { accountId: account.id },

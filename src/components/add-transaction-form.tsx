@@ -28,7 +28,7 @@ import { UpgradeNotice } from "@/components/upgrade-notice";
 import { cn, toDateInputValue, currencySymbol } from "@/lib/utils";
 
 type Cat = { id: string; name: string; color: string };
-type Acc = { id: string; name: string; color: string };
+type Acc = { id: string; name: string; color: string; type?: string };
 
 const PRESET_COLORS = [
   "#6366f1", "#22c55e", "#3b82f6", "#f59e0b",
@@ -88,7 +88,12 @@ export function AddTransactionForm({
     initial?.categoryId ?? categories[0]?.id ?? "",
   );
   const [accountId, setAccountId] = useState<string>(
-    initial?.accountId ?? accounts[0]?.id ?? "",
+    // Par défaut : premier compte COURANT (jamais l'épargne), pour que l'argent
+    // aille sur le disponible sauf choix explicite.
+    initial?.accountId ??
+      accounts.find((a) => a.type !== "SAVINGS")?.id ??
+      accounts[0]?.id ??
+      "",
   );
   const amountRef = useRef<HTMLInputElement>(null);
 
