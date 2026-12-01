@@ -3,17 +3,10 @@
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { RotateCcw, AlertTriangle } from "lucide-react";
-import { resetMyData, RESET_CONFIRM_WORD } from "@/lib/actions/profile";
+import { resetMyData } from "@/lib/actions/profile";
+import { RESET_CONFIRM_WORD, normalizeResetConfirm } from "@/lib/reset";
 import { Button, Input, Label } from "@/components/ui";
 import type { ActionResult } from "@/lib/actions/transactions";
-
-function normalize(v: string): string {
-  return v
-    .trim()
-    .toUpperCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "");
-}
 
 export function ResetDataForm() {
   const router = useRouter();
@@ -33,7 +26,7 @@ export function ResetDataForm() {
     }
   }, [state, router]);
 
-  const canConfirm = normalize(word) === RESET_CONFIRM_WORD;
+  const canConfirm = normalizeResetConfirm(word) === RESET_CONFIRM_WORD;
 
   if (!open) {
     return (
