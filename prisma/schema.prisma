@@ -45,6 +45,15 @@ enum Plan {
   PREMIUM
 }
 
+/// Décision de l'utilisateur au changement de mois.
+/// - CUMULATE : le reste du mois continue (comportement par défaut).
+/// - RESET : on repart à neuf, le reste disponible est viré vers l'épargne et
+///   les plafonds de budget redémarrent (pas de report).
+enum ClosureMode {
+  CUMULATE
+  RESET
+}
+
 /// Cycle de facturation.
 enum BillingCycle {
   MENSUEL
@@ -89,6 +98,23 @@ model User {
   pushSubscriptions  PushSubscription[]
   alertNotifications AlertNotification[]
   budgetPeriods      BudgetPeriod[]
+  monthClosures      MonthClosure[]
+}
+
+/// Décision prise par l'utilisateur pour clôturer un mois (cumuler ou repartir).
+/// Un seul enregistrement par mois clôturé. Rend l'action idempotente.
+model MonthClosure {
+  id         String      @id @default(cuid())
+  userId     String
+  period     String // "YYYY-MM" — mois clôturé par cette décision
+  mode       ClosureMode
+  sweptCents Int         @default(0) // montant viré vers l'épargne en mode RESET
+  createdAt  DateTime    @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period])
+  @@index([userId])
 }
 
 /// Snapshot d'un budget de catégorie pour un mois clôturé (archive + report).
