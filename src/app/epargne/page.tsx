@@ -2,48 +2,74 @@ import { redirect } from "next/navigation";
 import { PiggyBank } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import {
+  ensureDefaultAccount,
+  getOrCreateSavingsAccount,
+} from "@/lib/actions/accounts";
 import { AppShell } from "@/components/app-shell";
 import {
-  SavingsManager,
-  type GoalRowData,
-} from "@/components/savings-manager";
+  SavingsAccountManager,
+  type SimpleAccount,
+} from "@/components/savings-account-manager";
 import { Card } from "@/components/ui";
 import { formatMoney } from "@/lib/utils";
+import { signedAmount, isSavingsAccount } from "@/lib/balance";
 
 export default async function SavingsPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/login");
   const userId = session.user.id;
 
-  const [user, goals] = await Promise.all([
+  await ensureDefaultAccount(userId);
+  const savings = await getOrCreateSavingsAccount(userId);
+
+  const [user, accounts, groups] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: { currency: true },
     }),
-    prisma.savingsGoal.findMany({
+    prisma.account.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
+    }),
+    prisma.transaction.groupBy({
+      by: ["accountId", "type"],
+      where: { userId, accountId: { not: null } },
+      _sum: { amountCents: true },
     }),
   ]);
   if (!user) redirect("/login");
 
-  const totalSaved = goals.reduce((s, g) => s + g.savedCents, 0);
+  // Solde de chaque compte (opérations signées, virements inclus).
+  const sums = new Map<string, number>();
+  for (const g of groups) {
+    if (!g.accountId) continue;
+    sums.set(
+      g.accountId,
+      (sums.get(g.accountId) ?? 0) + signedAmount(g.type, g._sum.amountCents ?? 0),
+    );
+  }
+  const balanceOf = (id: string, initial: number) => initial + (sums.get(id) ?? 0);
 
-  const rows: GoalRowData[] = goals.map((g) => ({
-    id: g.id,
-    name: g.name,
-    color: g.color,
-    targetCents: g.targetCents,
-    savedCents: g.savedCents,
-    deadline: g.deadline ? g.deadline.toISOString() : null,
-  }));
+  const savedCents = balanceOf(savings.id, savings.initialBalanceCents);
+
+  // Comptes courants disponibles pour les virements (hors épargne).
+  const currentAccounts: SimpleAccount[] = accounts
+    .filter((a) => !isSavingsAccount(a.type))
+    .map((a) => ({
+      id: a.id,
+      name: a.name,
+      balanceCents: balanceOf(a.id, a.initialBalanceCents),
+    }));
 
   return (
     <AppShell>
       <div className="space-y-5">
         <div>
           <h1 className="text-2xl font-bold">Épargne</h1>
-          <p className="text-sm text-muted">Ce que tu mets de côté, objectif par objectif.</p>
+          <p className="text-sm text-muted">
+            L&apos;argent que tu mets de côté, à part de ton argent disponible.
+          </p>
         </div>
 
         <Card className="gradient-primary text-white">
@@ -52,15 +78,20 @@ export default async function SavingsPage() {
               <PiggyBank className="h-6 w-6" />
             </span>
             <div>
-              <p className="text-sm text-white/80">Total épargné</p>
+              <p className="text-sm text-white/80">Mon épargne</p>
               <p className="text-2xl font-bold tabular-nums">
-                {formatMoney(totalSaved, user.currency)}
+                {formatMoney(savedCents, user.currency)}
               </p>
             </div>
           </div>
         </Card>
 
-        <SavingsManager goals={rows} currency={user.currency} />
+        <SavingsAccountManager
+          savingsAccountId={savings.id}
+          savingsBalanceCents={savedCents}
+          currentAccounts={currentAccounts}
+          currency={user.currency}
+        />
       </div>
     </AppShell>
   );

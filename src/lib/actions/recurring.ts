@@ -57,7 +57,8 @@ export async function materializeRecurring(userId: string): Promise<void> {
     while (next.getTime() <= now.getTime() && guard < 120) {
       toCreate.push({
         userId,
-        type: r.type,
+        // Une récurrence est toujours un revenu ou une dépense (jamais un virement).
+        type: r.type as "INCOME" | "EXPENSE",
         amountCents: r.amountCents,
         note: r.note,
         date: new Date(next),

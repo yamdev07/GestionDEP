@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureDefaultAccount } from "@/lib/actions/accounts";
+import { signedAmount } from "@/lib/balance";
 import { AppShell } from "@/components/app-shell";
 import {
   AccountManager,
@@ -21,8 +22,9 @@ export default async function AccountsPage() {
       where: { id: userId },
       select: { currency: true },
     }),
+    // L'épargne est gérée sur sa propre page : on ne la liste pas ici.
     prisma.account.findMany({
-      where: { userId },
+      where: { userId, type: { not: "SAVINGS" } },
       orderBy: { createdAt: "asc" },
     }),
     prisma.transaction.groupBy({
@@ -34,29 +36,25 @@ export default async function AccountsPage() {
   ]);
   if (!user) redirect("/login");
 
-  // Agrège revenus/dépenses et nombre d'opérations par compte.
-  const stats = new Map<
-    string,
-    { income: number; expense: number; count: number }
-  >();
+  // Agrège le solde (toutes opérations signées, virements inclus) et le nombre
+  // d'opérations par compte.
+  const stats = new Map<string, { delta: number; count: number }>();
   for (const g of grouped) {
     if (!g.accountId) continue;
-    const s = stats.get(g.accountId) ?? { income: 0, expense: 0, count: 0 };
-    const amount = g._sum.amountCents ?? 0;
-    if (g.type === "INCOME") s.income += amount;
-    else s.expense += amount;
+    const s = stats.get(g.accountId) ?? { delta: 0, count: 0 };
+    s.delta += signedAmount(g.type, g._sum.amountCents ?? 0);
     s.count += g._count._all;
     stats.set(g.accountId, s);
   }
 
   const rows: AccountRowData[] = accounts.map((a) => {
-    const s = stats.get(a.id) ?? { income: 0, expense: 0, count: 0 };
+    const s = stats.get(a.id) ?? { delta: 0, count: 0 };
     return {
       id: a.id,
       name: a.name,
       type: a.type,
       color: a.color,
-      balanceCents: a.initialBalanceCents + s.income - s.expense,
+      balanceCents: a.initialBalanceCents + s.delta,
       txCount: s.count,
     };
   });

@@ -62,7 +62,7 @@ export default async function RecurrencesPage() {
 
   const items: RecurringView[] = recurrings.map((r) => ({
     id: r.id,
-    type: r.type,
+    type: r.type as "INCOME" | "EXPENSE",
     amountCents: r.amountCents,
     note: r.note,
     frequency: r.frequency,

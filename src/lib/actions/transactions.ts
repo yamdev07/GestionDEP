@@ -73,7 +73,12 @@ export async function createTransaction(
   if (status.rank < 1) {
     const { start, end } = monthRange();
     const count = await prisma.transaction.count({
-      where: { userId, date: { gte: start, lt: end } },
+      // Les virements internes ne comptent pas dans la limite du plan.
+      where: {
+        userId,
+        date: { gte: start, lt: end },
+        type: { in: ["INCOME", "EXPENSE"] },
+      },
     });
     if (count >= FREE_LIMITS.txPerMonth) {
       return {
@@ -196,7 +201,12 @@ export async function addPastExpense(input: {
   if (status.rank < 1) {
     const { start, end } = monthRange(date);
     const count = await prisma.transaction.count({
-      where: { userId, date: { gte: start, lt: end } },
+      // Les virements internes ne comptent pas dans la limite du plan.
+      where: {
+        userId,
+        date: { gte: start, lt: end },
+        type: { in: ["INCOME", "EXPENSE"] },
+      },
     });
     if (count >= FREE_LIMITS.txPerMonth) {
       return {

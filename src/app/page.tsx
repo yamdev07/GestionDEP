@@ -30,6 +30,7 @@ import {
 } from "@/components/transaction-row";
 import { Card } from "@/components/ui";
 import { formatMoney } from "@/lib/utils";
+import { signedAmount, isSavingsAccount } from "@/lib/balance";
 import { toTransactionView } from "@/lib/views";
 
 export default async function DashboardPage() {
@@ -70,13 +71,14 @@ export default async function DashboardPage() {
     year: "numeric",
   });
 
-  const [monthTx, recent, accounts, accountGroups, savingsAgg] = await Promise.all([
+  const [monthTx, recent, accounts, accountGroups] = await Promise.all([
     prisma.transaction.findMany({
       where: { userId, date: { gte: monthStart, lt: monthEnd } },
       include: { category: { select: { name: true, color: true, icon: true } } },
     }),
     prisma.transaction.findMany({
-      where: { userId },
+      // Historique récent : revenus + dépenses (virements internes exclus).
+      where: { userId, type: { in: ["INCOME", "EXPENSE"] as ("INCOME" | "EXPENSE")[] } },
       orderBy: { date: "desc" },
       take: 6,
       include: { category: { select: { name: true, color: true, icon: true } } },
@@ -90,23 +92,17 @@ export default async function DashboardPage() {
       where: { userId, accountId: { not: null } },
       _sum: { amountCents: true },
     }),
-    prisma.savingsGoal.aggregate({
-      where: { userId },
-      _sum: { savedCents: true },
-      _count: true,
-    }),
   ]);
 
-  const savedCents = savingsAgg._sum.savedCents ?? 0;
-  const goalCount = savingsAgg._count;
-
-  // Solde par compte = solde de départ + revenus − dépenses.
+  // Solde par compte = solde de départ + opérations signées (virements inclus).
   const accountSums = new Map<string, number>();
   for (const g of accountGroups) {
     if (!g.accountId) continue;
-    const delta =
-      (g.type === "INCOME" ? 1 : -1) * (g._sum.amountCents ?? 0);
-    accountSums.set(g.accountId, (accountSums.get(g.accountId) ?? 0) + delta);
+    accountSums.set(
+      g.accountId,
+      (accountSums.get(g.accountId) ?? 0) +
+        signedAmount(g.type, g._sum.amountCents ?? 0),
+    );
   }
   const accountRows = accounts.map((a) => ({
     id: a.id,
@@ -116,6 +112,13 @@ export default async function DashboardPage() {
     balanceCents: a.initialBalanceCents + (accountSums.get(a.id) ?? 0),
   }));
 
+  // Comptes courants (hors épargne) vs épargne.
+  const currentAccounts = accountRows.filter((a) => !isSavingsAccount(a.type));
+  const savedCents = accountRows
+    .filter((a) => isSavingsAccount(a.type))
+    .reduce((s, a) => s + a.balanceCents, 0);
+
+  // Revenus / dépenses du mois : les virements sont exclus (ni revenu ni dépense).
   const incomeCents = monthTx
     .filter((t) => t.type === "INCOME")
     .reduce((s, t) => s + t.amountCents, 0);
@@ -123,8 +126,8 @@ export default async function DashboardPage() {
     .filter((t) => t.type === "EXPENSE")
     .reduce((s, t) => s + t.amountCents, 0);
   const balanceCents = incomeCents - expenseCents;
-  // Argent disponible = total restant sur l'ensemble des comptes.
-  const totalAvailableCents = accountRows.reduce(
+  // Argent disponible = total des comptes courants (l'épargne est à part).
+  const totalAvailableCents = currentAccounts.reduce(
     (s, a) => s + a.balanceCents,
     0,
   );
@@ -208,7 +211,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-1">
-            {accountRows.map((a) => (
+            {currentAccounts.map((a) => (
               <Link
                 key={a.id}
                 href="/comptes"
@@ -241,14 +244,10 @@ export default async function DashboardPage() {
             <div className="min-w-0 flex-1">
               <p className="text-sm text-muted">Mon argent mis de côté</p>
               <p className="text-lg font-bold tabular-nums">
-                {formatMoney(savedCents, currency)} économisé
+                {formatMoney(savedCents, currency)}
               </p>
             </div>
-            <span className="shrink-0 text-xs text-muted">
-              {goalCount === 0
-                ? "Objectif d'épargne à définir"
-                : `${goalCount} objectif${goalCount > 1 ? "s" : ""}`}
-            </span>
+            <span className="shrink-0 text-xs text-muted">Gérer</span>
             <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
           </Card>
         </Link>

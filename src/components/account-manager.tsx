@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { createAccount, deleteAccount } from "@/lib/actions/accounts";
 import type { ActionResult } from "@/lib/actions/transactions";
 import { UpgradeNotice } from "@/components/upgrade-notice";
-import { ACCOUNT_TYPES, accountTypeIcon, accountTypeLabel } from "@/lib/account-types";
+import { CREATABLE_ACCOUNT_TYPES, accountTypeIcon, accountTypeLabel } from "@/lib/account-types";
 import { Button, Card, Input } from "@/components/ui";
 import { CategoryIcon } from "@/components/category-icon";
 import { useConfirm } from "@/components/confirm-dialog";
@@ -66,7 +66,7 @@ export function AccountManager({
 
           {/* Type */}
           <div className="flex flex-wrap gap-2">
-            {ACCOUNT_TYPES.map((t) => {
+            {CREATABLE_ACCOUNT_TYPES.map((t) => {
               const active = t.value === type;
               return (
                 <button

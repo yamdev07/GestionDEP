@@ -53,7 +53,8 @@ export default async function EditTransactionPage({
     }),
   ]);
   if (!user) redirect("/login");
-  if (!tx) notFound();
+  // Les virements internes ne s'éditent pas via ce formulaire.
+  if (!tx || (tx.type !== "INCOME" && tx.type !== "EXPENSE")) notFound();
 
   const initial: TransactionInitial = {
     id: tx.id,

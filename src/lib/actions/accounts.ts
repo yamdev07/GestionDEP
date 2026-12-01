@@ -6,6 +6,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { parseAmountToCents } from "@/lib/utils";
 import { getPlanStatus, FREE_LIMITS } from "@/lib/subscription";
+import { SAVINGS_ACCOUNT_NAME } from "@/lib/account-types";
 import type { ActionResult } from "@/lib/actions/transactions";
 
 async function requireUserId(): Promise<string> {
@@ -46,7 +47,10 @@ export async function createAccount(
 
   const status = await getPlanStatus(userId);
   if (status.rank < 1) {
-    const count = await prisma.account.count({ where: { userId } });
+    // L'épargne est gérée à part : elle ne compte pas dans la limite du plan.
+    const count = await prisma.account.count({
+      where: { userId, type: { not: "SAVINGS" } },
+    });
     if (count >= FREE_LIMITS.accounts) {
       return {
         ok: false,
@@ -80,10 +84,42 @@ export async function createAccount(
 
 export async function deleteAccount(id: string): Promise<ActionResult> {
   const userId = await requireUserId();
+  // Le compte d'épargne est géré automatiquement : on ne le supprime pas ici.
+  const acc = await prisma.account.findFirst({
+    where: { id, userId },
+    select: { type: true },
+  });
+  if (acc?.type === "SAVINGS") {
+    return {
+      ok: false,
+      error: "Le compte d'épargne ne peut pas être supprimé.",
+    };
+  }
   // Les opérations liées ne sont PAS supprimées : elles passent en « non assigné ».
   await prisma.account.deleteMany({ where: { id, userId } });
   revalidateAccounts();
   return { ok: true };
+}
+
+/**
+ * Retourne le compte d'épargne de l'utilisateur, en le créant au besoin.
+ * Idempotent : un seul compte d'épargne par utilisateur (le plus ancien).
+ */
+export async function getOrCreateSavingsAccount(userId: string) {
+  const existing = await prisma.account.findFirst({
+    where: { userId, type: "SAVINGS" },
+    orderBy: { createdAt: "asc" },
+  });
+  if (existing) return existing;
+
+  return prisma.account.create({
+    data: {
+      userId,
+      name: SAVINGS_ACCOUNT_NAME,
+      type: "SAVINGS",
+      color: "#22c55e",
+    },
+  });
 }
 
 /**

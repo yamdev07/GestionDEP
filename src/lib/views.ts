@@ -2,7 +2,9 @@ import type { TransactionView } from "@/components/transaction-row";
 
 type TxWithCategory = {
   id: string;
-  type: "INCOME" | "EXPENSE";
+  // Prisma expose tous les types ; les listes d'historique n'y envoient que des
+  // revenus/dépenses (les virements internes sont filtrés en amont).
+  type: string;
   amountCents: number;
   note: string;
   date: Date;
@@ -13,7 +15,7 @@ type TxWithCategory = {
 export function toTransactionView(t: TxWithCategory): TransactionView {
   return {
     id: t.id,
-    type: t.type,
+    type: t.type === "INCOME" ? "INCOME" : "EXPENSE",
     amountCents: t.amountCents,
     note: t.note,
     date: t.date.toISOString(),
