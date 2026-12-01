@@ -95,6 +95,64 @@ export async function changePassword(
   return { ok: true };
 }
 
+/** Mot à taper pour confirmer la réinitialisation (insensible à la casse/accents). */
+export const RESET_CONFIRM_WORD = "REINITIALISER";
+
+function normalizeConfirm(v: string): string {
+  return v
+    .trim()
+    .toUpperCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, ""); // retire les accents
+}
+
+/**
+ * Réinitialise TOUTES les données financières de l'utilisateur connecté
+ * (opérations, comptes, épargne, budgets, objectifs, récurrences, historique
+ * mensuel), puis recrée un compte courant vide. Conserve le compte/login, les
+ * catégories et l'abonnement. Irréversible — confirmée par un mot tapé.
+ */
+export async function resetMyData(
+  _prev: ActionResult | undefined,
+  formData: FormData,
+): Promise<ActionResult> {
+  const userId = await requireUserId();
+
+  const confirm = String(formData.get("confirm") ?? "");
+  if (normalizeConfirm(confirm) !== RESET_CONFIRM_WORD) {
+    return {
+      ok: false,
+      error: `Tape « ${RESET_CONFIRM_WORD} » pour confirmer.`,
+    };
+  }
+
+  // Suppression dans l'ordre (les opérations référencent comptes/catégories).
+  await prisma.$transaction([
+    prisma.transaction.deleteMany({ where: { userId } }),
+    prisma.budgetPeriod.deleteMany({ where: { userId } }),
+    prisma.budget.deleteMany({ where: { userId } }),
+    prisma.savingsGoal.deleteMany({ where: { userId } }),
+    prisma.recurringTransaction.deleteMany({ where: { userId } }),
+    prisma.monthClosure.deleteMany({ where: { userId } }),
+    prisma.alertNotification.deleteMany({ where: { userId } }),
+    prisma.account.deleteMany({ where: { userId } }),
+  ]);
+
+  // Recrée un compte courant vide pour repartir proprement.
+  await prisma.account.create({
+    data: { userId, name: "Argent liquide", type: "CASH", color: "#6d28d9" },
+  });
+
+  revalidatePath("/");
+  revalidatePath("/comptes");
+  revalidatePath("/epargne");
+  revalidatePath("/budgets");
+  revalidatePath("/operations");
+  revalidatePath("/statistiques");
+  revalidatePath("/profil");
+  return { ok: true };
+}
+
 const deleteInput = z.object({
   password: z.string().min(1, "Mot de passe requis"),
 });

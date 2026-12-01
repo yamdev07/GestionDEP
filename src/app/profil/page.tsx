@@ -13,6 +13,7 @@ import { PasswordForm } from "@/components/password-form";
 import { PushManager } from "@/components/push-manager";
 import { SignOutButton } from "@/components/sign-out-button";
 import { DeleteAccountForm } from "@/components/delete-account-form";
+import { ResetDataForm } from "@/components/reset-data-form";
 import { Card } from "@/components/ui";
 
 export default async function ProfilePage() {
@@ -127,9 +128,13 @@ export default async function ProfilePage() {
         <Card className="border-danger/30">
           <h2 className="mb-1 text-base font-bold text-danger">Zone de danger</h2>
           <p className="mb-3 text-sm text-muted">
-            Supprimer ton compte efface définitivement toutes tes données.
+            Repartir de zéro efface tes données mais garde ton compte. Supprimer
+            ton compte efface tout, définitivement.
           </p>
-          <DeleteAccountForm />
+          <div className="space-y-3">
+            <ResetDataForm />
+            <DeleteAccountForm />
+          </div>
         </Card>
       </div>
     </AppShell>
