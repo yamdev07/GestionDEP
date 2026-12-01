@@ -7,6 +7,7 @@ import { auth, signOut } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/actions/transactions";
 import { CURRENCY_CODES } from "@/lib/currencies";
+import { RESET_CONFIRM_WORD, normalizeResetConfirm } from "@/lib/reset";
 
 async function requireUserId(): Promise<string> {
   const session = await auth();
@@ -95,17 +96,6 @@ export async function changePassword(
   return { ok: true };
 }
 
-/** Mot à taper pour confirmer la réinitialisation (insensible à la casse/accents). */
-export const RESET_CONFIRM_WORD = "REINITIALISER";
-
-function normalizeConfirm(v: string): string {
-  return v
-    .trim()
-    .toUpperCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, ""); // retire les accents
-}
-
 /**
  * Réinitialise TOUTES les données financières de l'utilisateur connecté
  * (opérations, comptes, épargne, budgets, objectifs, récurrences, historique
@@ -119,7 +109,7 @@ export async function resetMyData(
   const userId = await requireUserId();
 
   const confirm = String(formData.get("confirm") ?? "");
-  if (normalizeConfirm(confirm) !== RESET_CONFIRM_WORD) {
+  if (normalizeResetConfirm(confirm) !== RESET_CONFIRM_WORD) {
     return {
       ok: false,
       error: `Tape « ${RESET_CONFIRM_WORD} » pour confirmer.`,
