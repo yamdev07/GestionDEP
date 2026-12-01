@@ -35,7 +35,7 @@ export default async function AddPage({
     prisma.account.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, color: true },
+      select: { id: true, name: true, color: true, type: true },
     }),
   ]);
   if (!user) redirect("/login");

@@ -37,7 +37,7 @@ export default async function EditTransactionPage({
     prisma.account.findMany({
       where: { userId },
       orderBy: { createdAt: "asc" },
-      select: { id: true, name: true, color: true },
+      select: { id: true, name: true, color: true, type: true },
     }),
     prisma.transaction.findFirst({
       where: { id, userId },
