@@ -63,7 +63,7 @@ export default async function SubscriptionPage({
   const autoPay = payPlan !== null && !(status.plan === payPlan && !status.trial);
 
   return (
-    <AppShell>
+    <AppShell gate={false}>
       <div className="space-y-5">
         <h1 className="text-2xl font-bold">Abonnement</h1>
 

@@ -32,7 +32,7 @@ export default async function ProfilePage() {
   const plan = await getPlanStatus(userId);
 
   return (
-    <AppShell>
+    <AppShell gate={false}>
       <div className="space-y-5">
         <h1 className="text-2xl font-bold">Profil</h1>
 

@@ -1,12 +1,18 @@
 import Link from "next/link";
 import { Wallet, Bell } from "lucide-react";
 import { BottomNav, TopNavLinks } from "@/components/nav";
+import { requireAppAccess } from "@/lib/access";
 
-export function AppShell({
+export async function AppShell({
   children,
+  gate = true,
 }: {
   children: React.ReactNode;
+  /** false pour les pages accessibles sans abonnement (abonnement, profil…). */
+  gate?: boolean;
 }) {
+  if (gate) await requireAppAccess();
+
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
       {/* En-tête */}
