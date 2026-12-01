@@ -90,6 +90,7 @@ export async function createTransaction(
     note: formData.get("note") || undefined,
     date: formData.get("date") || undefined,
     categoryId: formData.get("categoryId") || undefined,
+    accountId: formData.get("accountId") || undefined,
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalide" };
@@ -249,6 +250,7 @@ export async function updateTransaction(
     note: formData.get("note") || undefined,
     date: formData.get("date") || undefined,
     categoryId: formData.get("categoryId") || undefined,
+    accountId: formData.get("accountId") || undefined,
   });
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalide" };
