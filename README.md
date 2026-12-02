@@ -65,6 +65,47 @@ Pour voir les logs : `docker compose logs -f app`.
 
 ---
 
+## 🔔 Notifications push (alertes de budget)
+
+L'app envoie une notification push (même app fermée) quand un budget atteint
+80 % puis 100 %. Trois conditions pour que ça fonctionne **en production** :
+
+1. **Clés VAPID** dans le `.env` du serveur. Génère une paire :
+
+   ```bash
+   npx web-push generate-vapid-keys
+   ```
+
+   Puis renseigne :
+
+   ```env
+   VAPID_PUBLIC_KEY="BxxxxLaCléPublique..."
+   VAPID_PRIVATE_KEY="xxxxLaCléPrivée..."      # secret : jamais commité
+   VAPID_SUBJECT="mailto:admin@mondomaine.com"
+   ```
+
+   Sans ces clés, l'écran Profil affiche « Non configuré côté serveur ».
+
+2. **`CRON_SECRET`** dans le `.env`. Le service `cron` des fichiers
+   `docker-compose.prod.yml` / `docker-compose.proxy.yml` appelle alors
+   automatiquement `/api/cron/budget-alerts` toutes les 30 min pour évaluer les
+   budgets et envoyer les alertes dues.
+
+   ```env
+   CRON_SECRET="un-secret-aléatoire"
+   ```
+
+3. **HTTPS** obligatoire (service worker). Une IP locale en HTTP ne marche pas.
+
+> **Sur iPhone/iPad** : iOS n'autorise le push que si l'app est **installée sur
+> l'écran d'accueil** (Safari → Partager → « Sur l'écran d'accueil ») et ouverte
+> depuis cette icône, avec **iOS 16.4+**. Dans un onglet Safari classique, le
+> push est indisponible. Sur Android (Chrome), ça marche directement.
+>
+> Les alertes de budget (80 % / 100 %) sont réservées au plan **Premium**.
+
+---
+
 ## 🛠️ Développement en local
 
 Prérequis : **Node.js 22+** et une base **PostgreSQL** accessible.
