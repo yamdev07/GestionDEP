@@ -157,6 +157,42 @@ export async function activatePaymentById(
   }
 }
 
+/**
+ * Filet de sécurité : reprend les paiements encore PENDING (qui ont un id
+ * FedaPay) et les réconcilie contre FedaPay. Active ceux passés « approved »,
+ * annule ceux déclinés/expirés. Couvre les cas où le webhook n'est pas
+ * configuré ET où le client n'est pas revenu sur la page de retour.
+ * Appelé périodiquement par le cron. Idempotent.
+ */
+export async function reconcilePendingPayments(
+  maxAgeHours = 720,
+): Promise<{ checked: number; approved: number }> {
+  if (!fedapayConfigured()) return { checked: 0, approved: 0 };
+
+  const since = new Date(Date.now() - maxAgeHours * 3600_000);
+  const pendings = await prisma.payment.findMany({
+    where: {
+      status: "PENDING",
+      fedapayId: { not: null },
+      createdAt: { gte: since },
+    },
+    select: { id: true },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+  });
+
+  let approved = 0;
+  for (const p of pendings) {
+    try {
+      const r = await activatePaymentById(p.id);
+      if (r.ok && r.status === "approved") approved += 1;
+    } catch {
+      // On continue : un paiement en erreur ne doit pas bloquer les autres.
+    }
+  }
+  return { checked: pendings.length, approved };
+}
+
 /** Active un paiement depuis le webhook (par id de transaction FedaPay). */
 export async function approvePaymentByFedapayId(fedapayId: string): Promise<void> {
   const payment = await prisma.payment.findFirst({

@@ -63,9 +63,10 @@ services:
       - caddy_data:/data
       - caddy_config:/config
 
-  # Planificateur des alertes de budget : appelle le cron applicatif toutes les
-  # 30 min (push « 80 % / 100 % » + bascule de mois). Nécessite CRON_SECRET.
-  # L'app est jointe par son nom de service sur le réseau interne (port 3000).
+  # Planificateur : réconcilie les paiements FedaPay en attente toutes les 5 min
+  # (filet de sécurité d'activation des abonnements) et envoie les alertes de
+  # budget toutes les 30 min (push « 80 % / 100 % » + bascule de mois).
+  # Nécessite CRON_SECRET. L'app est jointe par son nom de service (port 3000).
   cron:
     image: alpine:3.20
     restart: unless-stopped
@@ -76,7 +77,7 @@ services:
     command:
       - /bin/sh
       - -c
-      - 'while true; do sleep 1800; wget -q -O /dev/null --header="Authorization: Bearer $${CRON_SECRET}" http://app:3000/api/cron/budget-alerts || true; done'
+      - 'i=0; while true; do sleep 300; wget -q -O /dev/null --header="Authorization: Bearer $${CRON_SECRET}" http://app:3000/api/cron/reconcile-payments || true; i=$$((i+1)); if [ $$i -ge 6 ]; then i=0; wget -q -O /dev/null --header="Authorization: Bearer $${CRON_SECRET}" http://app:3000/api/cron/budget-alerts || true; fi; done'
 
 volumes:
   db_data:
