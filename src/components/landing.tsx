@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  Wallet,
   TrendingUp,
   PieChart,
   Target,
@@ -11,6 +10,7 @@ import {
   Check,
   Crown,
 } from "lucide-react";
+import { Logo } from "@/components/logo";
 import { PLANS } from "@/lib/plans";
 import { formatMoney } from "@/lib/utils";
 
@@ -139,12 +139,7 @@ export function Landing() {
     <main className="min-h-dvh">
       {/* En-tête */}
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-5">
-        <div className="flex items-center gap-2">
-          <span className="gradient-primary flex h-9 w-9 items-center justify-center rounded-xl text-white">
-            <Wallet className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-bold">MonBudget</span>
-        </div>
+        <Logo />
         <div className="flex items-center gap-2">
           <Link
             href="/login"

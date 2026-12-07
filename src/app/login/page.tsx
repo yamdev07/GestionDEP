@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Wallet, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { auth } from "@/auth";
 import { Card } from "@/components/ui";
+import { LogoMark } from "@/components/logo";
 import { LoginForm } from "./login-form";
 
 export default async function LoginPage({
@@ -32,12 +33,10 @@ export default async function LoginPage({
           href="/"
           className="mb-6 flex flex-col items-center gap-3 text-center transition hover:opacity-90"
         >
-          <span className="gradient-primary flex h-12 w-12 items-center justify-center rounded-2xl text-white">
-            <Wallet className="h-6 w-6" />
-          </span>
+          <LogoMark className="h-12 w-12 rounded-2xl" />
           <span>
             <span className="block text-2xl font-bold">MonBudget</span>
-            <span className="block text-sm text-muted">Content de te revoir 👋</span>
+            <span className="block text-sm text-muted">Content de vous revoir</span>
           </span>
         </Link>
         <Card>

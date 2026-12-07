@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Wallet, Bell } from "lucide-react";
+import { Bell } from "lucide-react";
 import { BottomNav, TopNavLinks } from "@/components/nav";
+import { Logo } from "@/components/logo";
 import { requireAppAccess } from "@/lib/access";
 
 export async function AppShell({
@@ -17,11 +18,8 @@ export async function AppShell({
     <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col">
       {/* En-tête */}
       <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-border bg-surface/80 px-4 py-3 backdrop-blur">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="gradient-primary flex h-9 w-9 items-center justify-center rounded-xl text-white">
-            <Wallet className="h-5 w-5" />
-          </span>
-          <span className="text-lg font-bold tracking-tight">MonBudget</span>
+        <Link href="/" className="transition hover:opacity-90">
+          <Logo />
         </Link>
 
         <nav className="hidden items-center gap-1 sm:flex">
