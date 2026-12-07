@@ -99,6 +99,42 @@ model User {
   alertNotifications AlertNotification[]
   budgetPeriods      BudgetPeriod[]
   monthClosures      MonthClosure[]
+  projects           Project[]
+}
+
+/// Un projet : une enveloppe d'argent dédiée à un but (rénovation, mariage,
+/// voyage…). Outil de suivi INDÉPENDANT : n'affecte ni les comptes, ni l'argent
+/// disponible, ni les statistiques. On alloue un budget au projet, puis on y
+/// note les dépenses (« tel montant a servi à tel chose »).
+model Project {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  color       String   @default("#6366f1")
+  budgetCents Int      @default(0) // montant alloué au projet
+  archived    Boolean  @default(false) // projet terminé / mis de côté
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expenses ProjectExpense[]
+
+  @@index([userId])
+}
+
+/// Une dépense à l'intérieur d'un projet : un montant et ce à quoi il a servi.
+model ProjectExpense {
+  id          String   @id @default(cuid())
+  projectId   String
+  label       String // à quoi a servi l'argent (ex: "Carrelage")
+  amountCents Int
+  date        DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
 }
 
 /// Décision prise par l'utilisateur pour clôturer un mois (cumuler ou repartir).

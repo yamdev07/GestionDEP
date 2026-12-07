@@ -30,6 +30,7 @@ export const FREE_LIMITS = {
   accounts: 1,
   txPerMonth: 10,
   goals: 1,
+  projects: 1,
 };
 
 export function planRank(plan: string): number {

@@ -125,6 +125,8 @@ export async function resetMyData(
     prisma.recurringTransaction.deleteMany({ where: { userId } }),
     prisma.monthClosure.deleteMany({ where: { userId } }),
     prisma.alertNotification.deleteMany({ where: { userId } }),
+    // Les dépenses de projet sont supprimées en cascade avec le projet.
+    prisma.project.deleteMany({ where: { userId } }),
     prisma.account.deleteMany({ where: { userId } }),
   ]);
 
@@ -136,6 +138,7 @@ export async function resetMyData(
   revalidatePath("/");
   revalidatePath("/comptes");
   revalidatePath("/epargne");
+  revalidatePath("/projets");
   revalidatePath("/budgets");
   revalidatePath("/operations");
   revalidatePath("/statistiques");

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Tag, ListOrdered, Wallet, ShieldCheck, PiggyBank, Crown, ChevronRight, Repeat } from "lucide-react";
+import { Tag, ListOrdered, Wallet, ShieldCheck, PiggyBank, Crown, ChevronRight, Repeat, Briefcase } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/admin";
@@ -110,6 +110,8 @@ export default async function ProfilePage() {
           />
           <div className="border-t border-border" />
           <LinkRow href="/epargne" icon={<PiggyBank className="h-5 w-5" />} label="Épargne" />
+          <div className="border-t border-border" />
+          <LinkRow href="/projets" icon={<Briefcase className="h-5 w-5" />} label="Projets" />
           <div className="border-t border-border" />
           <LinkRow href="/categories" icon={<Tag className="h-5 w-5" />} label="Catégories" />
           <div className="border-t border-border" />

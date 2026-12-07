@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, ArrowDownRight, Plus, ChevronRight, PiggyBank } from "lucide-react";
+import { ArrowUpRight, ArrowDownRight, Plus, ChevronRight, PiggyBank, Briefcase } from "lucide-react";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureDefaultAccount } from "@/lib/actions/accounts";
@@ -89,7 +89,7 @@ export default async function DashboardPage() {
     1,
   ).toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
 
-  const [monthTx, recent, accounts, accountGroups] = await Promise.all([
+  const [monthTx, recent, accounts, accountGroups, activeProjectCount] = await Promise.all([
     prisma.transaction.findMany({
       where: { userId, date: { gte: monthStart, lt: monthEnd } },
       include: { category: { select: { name: true, color: true, icon: true } } },
@@ -110,6 +110,7 @@ export default async function DashboardPage() {
       where: { userId, accountId: { not: null } },
       _sum: { amountCents: true },
     }),
+    prisma.project.count({ where: { userId, archived: false } }),
   ]);
 
   // Solde par compte = solde de départ + opérations signées (virements inclus).
@@ -281,6 +282,35 @@ export default async function DashboardPage() {
             >
               <PiggyBank className="h-4 w-4" />
               Mettre de côté
+            </Link>
+          </div>
+        </Card>
+
+        {/* Projets */}
+        <Card>
+          <div className="flex items-center gap-3">
+            <Link href="/projets" className="flex min-w-0 flex-1 items-center gap-3">
+              <span
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                style={{ color: "var(--primary)", backgroundColor: "color-mix(in srgb, var(--primary) 12%, transparent)" }}
+              >
+                <Briefcase className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm text-muted">Mes projets</p>
+                <p className="text-lg font-bold">
+                  {activeProjectCount === 0
+                    ? "Aucun projet en cours"
+                    : `${activeProjectCount} projet${activeProjectCount > 1 ? "s" : ""} en cours`}
+                </p>
+              </div>
+            </Link>
+            <Link
+              href="/projets"
+              className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary/10 px-3 py-2 text-sm font-semibold text-primary transition hover:bg-primary/15"
+            >
+              <Briefcase className="h-4 w-4" />
+              {activeProjectCount === 0 ? "Créer" : "Ouvrir"}
             </Link>
           </div>
         </Card>
