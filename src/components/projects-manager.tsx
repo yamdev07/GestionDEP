@@ -116,7 +116,7 @@ export function ProjectsManager({
       {active.length === 0 ? (
         <Card>
           <p className="py-6 text-center text-sm text-muted">
-            Aucun projet en cours. Crée le premier ci-dessus ☝️
+            Aucun projet en cours. Crée le premier ci-dessus.
           </p>
         </Card>
       ) : (

@@ -344,7 +344,7 @@ export default async function DashboardPage() {
           </div>
           {recentViews.length === 0 ? (
             <p className="py-6 text-center text-sm text-muted">
-              Aucune opération. Ajoute la première avec le bouton + ☝️
+              Aucune opération. Ajoute la première avec le bouton +.
             </p>
           ) : (
             <ul className="divide-y divide-border">

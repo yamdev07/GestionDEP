@@ -99,7 +99,7 @@ export function SavingsManager({
       {goals.length === 0 ? (
         <Card>
           <p className="py-6 text-center text-sm text-muted">
-            Aucun objectif d&apos;épargne. Crée le premier ci-dessus ☝️
+            Aucun objectif d&apos;épargne. Crée le premier ci-dessus.
           </p>
         </Card>
       ) : (
@@ -190,7 +190,7 @@ function GoalItem({ goal, currency }: { goal: GoalRowData; currency: string }) {
             />
           </div>
           <p className="mt-1 text-right text-xs text-muted">
-            {done ? "Objectif atteint 🎉" : `${pct}%`}
+            {done ? "Objectif atteint" : `${pct}%`}
           </p>
         </div>
       )}

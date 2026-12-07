@@ -89,7 +89,7 @@ export default async function SubscriptionPage({
           {status.rank >= 1 && (
             <p className="mt-3 text-sm text-white/85">
               {status.grandfathered
-                ? "Premium offert (membre des débuts) 🎉"
+                ? "Premium offert (membre des débuts)"
                 : status.planUntil
                   ? `Actif jusqu'au ${status.planUntil.toLocaleDateString("fr-FR")}`
                   : "Actif"}

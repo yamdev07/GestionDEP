@@ -161,7 +161,7 @@ export function ProjectDetail({
         {expenses.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted">
             Aucune dépense pour l&apos;instant. Note ci-dessus à quoi a servi ton
-            argent ☝️
+            argent.
           </p>
         ) : (
           <ul className="divide-y divide-border">

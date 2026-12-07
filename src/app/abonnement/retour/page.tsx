@@ -29,7 +29,7 @@ export default async function PaymentReturnPage({
   const view = {
     ok: {
       icon: <CheckCircle2 className="h-10 w-10 text-success" />,
-      title: "Paiement confirmé 🎉",
+      title: "Paiement confirmé",
       text: "Ton abonnement est actif. Merci !",
     },
     pending: {
