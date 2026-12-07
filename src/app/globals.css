@@ -2,35 +2,37 @@
 
 :root {
   color-scheme: light;
-  --background: #f4f3fb;
+  /* Neutres franc (gris sans teinte), pour un rendu sobre et intentionnel. */
+  --background: #f7f7f8;
   --surface: #ffffff;
-  --surface-muted: #f1f0f8;
-  --foreground: #1b1630;
-  --muted: #6b7280;
-  --border: #ececf3;
-  --primary: #6d28d9;
+  --surface-muted: #f2f2f4;
+  --foreground: #19191f;
+  --muted: #71717a;
+  --border: #e8e8eb;
+  /* Violet épuré (moins saturé que l'ancien #6d28d9), gardé comme accent. */
+  --primary: #6e56cf;
   --primary-foreground: #ffffff;
-  --primary-from: #7c3aed;
-  --primary-to: #5b21b6;
-  --danger: #ef4444;
-  --success: #16a34a;
+  --primary-from: #8370e0;
+  --primary-to: #5a46bd;
+  --danger: #e5484d;
+  --success: #30a46c;
 }
 
-/* Mode sombre : désormais opt-in (<html data-theme="dark">), plus lié au réglage OS. */
+/* Mode sombre : opt-in (<html data-theme="dark">), indépendant du réglage OS. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: #0c0a14;
-  --surface: #17141f;
-  --surface-muted: #221d2e;
-  --foreground: #f4f2fb;
-  --muted: #9ca3af;
-  --border: #2a2535;
-  --primary: #8b5cf6;
-  --primary-foreground: #ffffff;
-  --primary-from: #7c3aed;
-  --primary-to: #4c1d95;
-  --danger: #f87171;
-  --success: #4ade80;
+  --background: #0c0c0f;
+  --surface: #161619;
+  --surface-muted: #202024;
+  --foreground: #ededf0;
+  --muted: #9b9ba3;
+  --border: #27272b;
+  --primary: #a896f2;
+  --primary-foreground: #1a1430;
+  --primary-from: #8370e0;
+  --primary-to: #5a46bd;
+  --danger: #ff6369;
+  --success: #3dd68c;
 }
 
 @theme inline {
@@ -46,10 +48,10 @@
   --color-primary-to: var(--primary-to);
   --color-danger: var(--danger);
   --color-success: var(--success);
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--font-app-sans), system-ui, sans-serif;
 }
 
-/* Dégradé violet réutilisable (carte Solde, FAB) */
+/* Dégradé violet réutilisable, volontairement doux (carte Solde, FAB, logo) */
 .gradient-primary {
   background-image: linear-gradient(135deg, var(--primary-from), var(--primary-to));
 }

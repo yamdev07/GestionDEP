@@ -226,7 +226,7 @@ export function Landing() {
           {FEATURES.map((f) => (
             <div
               key={f.title}
-              className="rounded-2xl border border-border bg-surface p-5 shadow-sm"
+              className="rounded-2xl border border-border bg-surface p-5"
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <f.icon className="h-5 w-5" />
@@ -247,7 +247,7 @@ export function Landing() {
           {STEPS.map((s, i) => (
             <div
               key={s.title}
-              className="rounded-2xl border border-border bg-surface p-6 text-center shadow-sm"
+              className="rounded-2xl border border-border bg-surface p-6 text-center"
             >
               <span className="gradient-primary mx-auto flex h-11 w-11 items-center justify-center rounded-full text-lg font-bold text-white">
                 {i + 1}
@@ -268,7 +268,7 @@ export function Landing() {
           {WHY.map((w) => (
             <div
               key={w.title}
-              className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-5 shadow-sm"
+              className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-5"
             >
               <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
                 <Check className="h-4 w-4" />
@@ -354,7 +354,7 @@ export function Landing() {
           {FAQ.map((item) => (
             <details
               key={item.q}
-              className="group rounded-2xl border border-border bg-surface p-5 shadow-sm"
+              className="group rounded-2xl border border-border bg-surface p-5"
             >
               <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
                 {item.q}

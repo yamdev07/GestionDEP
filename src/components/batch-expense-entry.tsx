@@ -97,7 +97,7 @@ export function BatchExpenseEntry({
   return (
     <div className="space-y-5">
       {/* Formulaire de saisie */}
-      <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-sm">
+      <div className="space-y-4 rounded-2xl border border-border bg-surface p-5">
         {/* Montant */}
         <div className="relative">
           <Input
@@ -217,7 +217,7 @@ export function BatchExpenseEntry({
 
       {/* Récap de la session de saisie */}
       {added.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-2xl border border-border bg-surface p-5">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
               Saisi à l&apos;instant ({added.length})
@@ -249,7 +249,7 @@ export function BatchExpenseEntry({
 
       {/* Dépenses déjà enregistrées dans cette catégorie */}
       {recent.length > 0 && (
-        <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm">
+        <div className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">
             Déjà enregistré dans cette catégorie
           </h2>
