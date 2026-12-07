@@ -5,6 +5,8 @@ import Link from "next/link";
 import { login, type LoginState } from "@/lib/actions/auth";
 import { Button, Input, Label } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
+import { GoogleButton } from "@/components/google-button";
+import { AuthDivider } from "@/components/auth-divider";
 
 export function LoginForm({ next = null }: { next?: string | null }) {
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
@@ -13,7 +15,10 @@ export function LoginForm({ next = null }: { next?: string | null }) {
   );
 
   return (
-    <form action={formAction} className="space-y-4">
+    <div className="space-y-4">
+      <GoogleButton label="Se connecter avec Google" next={next} />
+      <AuthDivider />
+      <form action={formAction} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <div>
         <Label htmlFor="email">Email</Label>
@@ -53,6 +58,7 @@ export function LoginForm({ next = null }: { next?: string | null }) {
           Créer un compte
         </Link>
       </p>
-    </form>
+      </form>
+    </div>
   );
 }

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { registerUser, type RegisterState } from "@/lib/actions/auth";
 import { Button, Input, Label } from "@/components/ui";
 import { PasswordInput } from "@/components/password-input";
+import { GoogleButton } from "@/components/google-button";
+import { AuthDivider } from "@/components/auth-divider";
 
 export function RegisterForm({ next = null }: { next?: string | null }) {
   const [state, formAction, pending] = useActionState<RegisterState, FormData>(
@@ -13,7 +15,10 @@ export function RegisterForm({ next = null }: { next?: string | null }) {
   );
 
   return (
-    <form action={formAction} className="space-y-4">
+    <div className="space-y-4">
+      <GoogleButton label="S'inscrire avec Google" next={next} />
+      <AuthDivider />
+      <form action={formAction} className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
       <div>
         <Label htmlFor="name">Nom (optionnel)</Label>
@@ -58,6 +63,7 @@ export function RegisterForm({ next = null }: { next?: string | null }) {
           Se connecter
         </Link>
       </p>
-    </form>
+      </form>
+    </div>
   );
 }

@@ -6,6 +6,7 @@ import { AuthError } from "next-auth";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { signIn } from "@/auth";
+import { newUserNested } from "@/lib/new-account";
 import { rateLimit, purgeExpired } from "@/lib/rate-limit";
 
 const registerSchema = z.object({
@@ -20,18 +21,6 @@ function safeInternalPath(raw: string): string {
 }
 
 export type RegisterState = { error?: string } | undefined;
-
-// Catégories créées automatiquement pour chaque nouveau compte.
-const DEFAULT_CATEGORIES = [
-  { name: "Alimentation", color: "#22c55e", icon: "utensils" },
-  { name: "Transport", color: "#3b82f6", icon: "car" },
-  { name: "Logement", color: "#f59e0b", icon: "home" },
-  { name: "Loisirs", color: "#a855f7", icon: "gamepad-2" },
-  { name: "Santé", color: "#ef4444", icon: "heart-pulse" },
-  { name: "Shopping", color: "#ec4899", icon: "shopping-bag" },
-  { name: "Factures", color: "#06b6d4", icon: "receipt" },
-  { name: "Autre", color: "#6b7280", icon: "tag" },
-];
 
 export async function registerUser(
   _prev: RegisterState,
@@ -63,8 +52,7 @@ export async function registerUser(
       name,
       email,
       passwordHash,
-      categories: { create: DEFAULT_CATEGORIES },
-      accounts: { create: [{ name: "Argent liquide", type: "CASH", color: "#6d28d9" }] },
+      ...newUserNested(),
     },
   });
 
@@ -124,4 +112,11 @@ export async function login(
     throw error;
   }
   return undefined;
+}
+
+/** Connexion / inscription via Google (redirige vers Google puis revient). */
+export async function signInWithGoogle(formData: FormData): Promise<void> {
+  const redirectTo = safeInternalPath(String(formData.get("next") ?? ""));
+  // signIn redirige (vers Google, puis vers redirectTo) : la redirection remonte.
+  await signIn("google", { redirectTo });
 }

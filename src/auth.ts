@@ -1,7 +1,9 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { newUserNested } from "@/lib/new-account";
 import { z } from "zod";
 
 const credentialsSchema = z.object({
@@ -42,11 +44,48 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         };
       },
     }),
+    // Google n'est actif que si les identifiants OAuth sont configurés.
+    Google({
+      clientId: process.env.AUTH_GOOGLE_ID,
+      clientSecret: process.env.AUTH_GOOGLE_SECRET,
+    }),
   ],
   callbacks: {
-    // On stocke l'id utilisateur dans le token JWT...
-    async jwt({ token, user }) {
-      if (user) token.id = user.id as string;
+    // À la connexion Google : on crée le compte s'il n'existe pas (par email),
+    // avec les catégories et le compte par défaut, comme une inscription classique.
+    async signIn({ user, account }) {
+      if (account?.provider !== "google") return true;
+      const email = user.email?.toLowerCase();
+      if (!email) return false;
+
+      const existing = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true },
+      });
+      if (!existing) {
+        await prisma.user.create({
+          data: {
+            email,
+            name: user.name ?? null,
+            passwordHash: "", // compte Google : pas de mot de passe (connexion par Google)
+            ...newUserNested(),
+          },
+        });
+      }
+      return true;
+    },
+    // On stocke l'id utilisateur (celui de NOTRE base) dans le token JWT...
+    async jwt({ token, user, account }) {
+      if (account?.provider === "google" && user?.email) {
+        // L'id fourni par Google n'est pas le nôtre : on retrouve le compte par email.
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email.toLowerCase() },
+          select: { id: true },
+        });
+        if (dbUser) token.id = dbUser.id;
+      } else if (user) {
+        token.id = user.id as string;
+      }
       return token;
     },
     // ...puis on le réexpose dans la session côté serveur/client.
