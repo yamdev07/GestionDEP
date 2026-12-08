@@ -33,11 +33,8 @@ export default async function LoginPage({
           href="/"
           className="mb-6 flex flex-col items-center gap-3 text-center transition hover:opacity-90"
         >
-          <LogoMark className="h-12 w-12 rounded-2xl" />
-          <span>
-            <span className="block text-2xl font-bold">MonBudget</span>
-            <span className="block text-sm text-muted">Content de vous revoir</span>
-          </span>
+          <LogoMark size={96} className="rounded-2xl" />
+          <span className="block text-sm text-muted">Content de vous revoir</span>
         </Link>
         <Card>
           <LoginForm next={safeNext} />

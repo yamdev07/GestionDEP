@@ -1,52 +1,37 @@
+import Image from "next/image";
+import logoSrc from "@/assets/logo.png";
 import { cn } from "@/lib/utils";
 
 /**
- * Logo MonBudget : monogramme « M » géométrique sur une tuile au dégradé violet.
- * Mark réutilisable (header, landing, connexion, favicon). `className` règle la taille.
+ * Logo MonBudget : image complète de la marque (portefeuille + nom + slogan).
+ * `size` règle le côté en pixels (l'image est carrée).
  */
-export function LogoMark({ className }: { className?: string }) {
+export function Logo({
+  className,
+  size = 44,
+}: {
+  className?: string;
+  size?: number;
+}) {
   return (
-    <span
-      className={cn(
-        "gradient-primary inline-flex items-center justify-center rounded-xl text-white",
-        className,
-      )}
-      aria-hidden="true"
-    >
-      <svg
-        viewBox="0 0 512 512"
-        fill="none"
-        className="h-[58%] w-[58%]"
-        role="img"
-      >
-        <path
-          d="M168 350 L168 176 L256 300 L344 176 L344 350"
-          stroke="currentColor"
-          strokeWidth={52}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </span>
+    <Image
+      src={logoSrc}
+      alt="MonBudget"
+      width={size}
+      height={size}
+      priority
+      className={cn("select-none", className)}
+    />
   );
 }
 
-/** Logo complet : mark + nom. Pour les en-têtes. */
-export function Logo({
+/** Alias historique : même image de marque. */
+export function LogoMark({
   className,
-  markClassName,
-  textClassName,
+  size = 48,
 }: {
   className?: string;
-  markClassName?: string;
-  textClassName?: string;
+  size?: number;
 }) {
-  return (
-    <span className={cn("flex items-center gap-2.5", className)}>
-      <LogoMark className={cn("h-9 w-9", markClassName)} />
-      <span className={cn("text-lg font-bold tracking-tight", textClassName)}>
-        MonBudget
-      </span>
-    </span>
-  );
+  return <Logo className={className} size={size} />;
 }
