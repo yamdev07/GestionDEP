@@ -51,7 +51,7 @@ export function PasswordForm() {
           autoComplete="new-password"
           value={next}
           onChange={(e) => setNext(e.target.value)}
-          placeholder="6 caractères minimum"
+          placeholder="8 caractères minimum"
         />
       </div>
 

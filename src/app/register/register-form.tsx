@@ -42,8 +42,8 @@ export function RegisterForm({ next = null }: { next?: string | null }) {
           name="password"
           autoComplete="new-password"
           required
-          minLength={6}
-          placeholder="6 caractères minimum"
+          minLength={8}
+          placeholder="8 caractères minimum"
         />
       </div>
 
