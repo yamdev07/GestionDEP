@@ -2,15 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, BarChart3, ScrollText, Target, User, Plus } from "lucide-react";
+import {
+  Home,
+  BarChart3,
+  ScrollText,
+  Target,
+  User,
+  Plus,
+  LayoutGrid,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
+// Liens complets (barre du haut, sur grand écran).
 const LINKS = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/journal", label: "Historique", icon: ScrollText },
   { href: "/statistiques", label: "Analyse", icon: BarChart3 },
   { href: "/budgets", label: "Mes limites", icon: Target },
   { href: "/profil", label: "Mon profil", icon: User },
+];
+
+// Barre du bas (mobile) : 4 entrées équilibrées autour du bouton « + » central.
+// « Plus » mène au profil, qui regroupe limites, comptes, épargne, récurrences…
+const BOTTOM = [
+  { href: "/", label: "Accueil", icon: Home },
+  { href: "/journal", label: "Historique", icon: ScrollText },
+  { href: "/statistiques", label: "Analyse", icon: BarChart3 },
+  { href: "/profil", label: "Plus", icon: LayoutGrid },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -45,31 +63,31 @@ export function TopNavLinks() {
 
 export function BottomNav() {
   const pathname = usePathname();
-  // Deux liens à gauche, le FAB central, deux liens à droite.
-  const left = LINKS.slice(0, 2);
-  const right = LINKS.slice(2);
+  const left = BOTTOM.slice(0, 2);
+  const right = BOTTOM.slice(2);
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 backdrop-blur sm:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
       <div className="relative mx-auto flex max-w-3xl items-stretch">
         {left.map((l) => (
           <NavItem key={l.href} {...l} active={isActive(pathname, l.href)} />
         ))}
 
-        {/* Emplacement du FAB central */}
-        <div className="flex w-16 shrink-0 items-start justify-center">
-          <Link
-            href="/ajouter"
-            aria-label="Ajouter une opération"
-            className="gradient-primary -mt-5 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg shadow-primary/30 ring-4 ring-surface transition active:scale-95"
-          >
-            <Plus className="h-7 w-7" />
-          </Link>
-        </div>
+        {/* Espace réservé, centré, pour le bouton flottant. */}
+        <div className="w-16 shrink-0" aria-hidden />
 
         {right.map((l) => (
           <NavItem key={l.href} {...l} active={isActive(pathname, l.href)} />
         ))}
+
+        {/* Bouton « + » flottant : positionné en absolu (ne décale aucun item). */}
+        <Link
+          href="/ajouter"
+          aria-label="Ajouter une opération"
+          className="gradient-primary absolute left-1/2 top-0 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-white shadow-md shadow-primary/30 ring-4 ring-surface transition active:scale-95"
+        >
+          <Plus className="h-6 w-6" />
+        </Link>
       </div>
     </nav>
   );
@@ -91,7 +109,7 @@ function NavItem({
       href={href}
       className={cn(
         "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition",
-        active ? "text-primary" : "text-muted",
+        active ? "text-primary" : "text-muted hover:text-foreground",
       )}
     >
       <Icon className="h-5 w-5" />

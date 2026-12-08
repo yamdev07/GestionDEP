@@ -228,13 +228,15 @@ export default async function DashboardPage() {
 
         {/* Mes comptes */}
         <Card>
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">Où se trouve mon argent ?</h2>
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="min-w-0 truncate text-base font-bold">
+              Où se trouve mon argent ?
+            </h2>
             <Link
               href="/comptes"
-              className="flex items-center text-sm font-medium text-primary hover:underline"
+              className="flex shrink-0 items-center whitespace-nowrap text-sm font-medium text-primary hover:underline"
             >
-              Voir mes comptes <ChevronRight className="h-4 w-4" />
+              Voir tout <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
           <div className="flex gap-3 overflow-x-auto pb-1">
