@@ -8,6 +8,8 @@ import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/actions/transactions";
 import { CURRENCY_CODES } from "@/lib/currencies";
 import { RESET_CONFIRM_WORD, normalizeResetConfirm } from "@/lib/reset";
+import { BCRYPT_ROUNDS, passwordSchema } from "@/lib/security";
+import { rateLimit } from "@/lib/rate-limit";
 
 async function requireUserId(): Promise<string> {
   const session = await auth();
@@ -50,7 +52,7 @@ export async function updateProfile(
 const passwordInput = z
   .object({
     currentPassword: z.string().min(1, "Mot de passe actuel requis"),
-    newPassword: z.string().min(6, "6 caractères minimum"),
+    newPassword: passwordSchema,
     confirmPassword: z.string().min(1, "Confirmation requise"),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
@@ -63,6 +65,19 @@ export async function changePassword(
   formData: FormData,
 ): Promise<ActionResult> {
   const userId = await requireUserId();
+
+  // Anti-force-brute du mot de passe actuel : 5 essais / 15 min par compte.
+  const { allowed, retryAfter } = rateLimit(
+    `pwchange:${userId}`,
+    5,
+    15 * 60_000,
+  );
+  if (!allowed) {
+    return {
+      ok: false,
+      error: `Trop de tentatives. Réessaie dans ${Math.ceil(retryAfter / 60)} min.`,
+    };
+  }
 
   const parsed = passwordInput.safeParse({
     currentPassword: formData.get("currentPassword"),
@@ -87,7 +102,7 @@ export async function changePassword(
     return { ok: false, error: "Mot de passe actuel incorrect" };
   }
 
-  const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
+  const passwordHash = await bcrypt.hash(parsed.data.newPassword, BCRYPT_ROUNDS);
   await prisma.user.update({
     where: { id: userId },
     data: { passwordHash },

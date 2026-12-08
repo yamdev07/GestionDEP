@@ -5,6 +5,7 @@ import { canBudgetAlerts } from "@/lib/plans";
 import { notifyBudgetAlerts } from "@/lib/budget-alerts";
 import { processMonthRollover } from "@/lib/budget-periods";
 import { isPushConfigured } from "@/lib/push";
+import { authorizeCron } from "@/lib/cron";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,21 +14,15 @@ export const dynamic = "force-dynamic";
  * Évalue les budgets de tous les utilisateurs abonnés aux notifications et
  * envoie les push d'alerte dus. À appeler périodiquement (cron) :
  *   curl -H "Authorization: Bearer $CRON_SECRET" https://<domaine>/api/cron/budget-alerts
- * Protégé par la variable d'environnement CRON_SECRET.
+ * Protégé par la variable d'environnement CRON_SECRET (en-tête uniquement).
  */
 async function handle(req: Request) {
-  const secret = process.env.CRON_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: "cron non configuré" }, { status: 500 });
-  }
-
-  const url = new URL(req.url);
-  const provided =
-    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
-    url.searchParams.get("secret") ||
-    "";
-  if (provided !== secret) {
-    return NextResponse.json({ error: "non autorisé" }, { status: 401 });
+  const code = authorizeCron(req);
+  if (code !== 0) {
+    return NextResponse.json(
+      { error: code === 500 ? "cron non configuré" : "non autorisé" },
+      { status: code },
+    );
   }
 
   if (!isPushConfigured()) {

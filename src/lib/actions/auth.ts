@@ -8,12 +8,23 @@ import { prisma } from "@/lib/prisma";
 import { signIn } from "@/auth";
 import { newUserNested } from "@/lib/new-account";
 import { rateLimit, purgeExpired } from "@/lib/rate-limit";
+import { BCRYPT_ROUNDS, passwordSchema } from "@/lib/security";
 
 const registerSchema = z.object({
   name: z.string().trim().max(80).optional(),
   email: z.string().email("Email invalide").transform((e) => e.toLowerCase()),
-  password: z.string().min(6, "6 caractères minimum"),
+  password: passwordSchema,
 });
+
+/** Adresse IP de l'appelant (derrière le reverse proxy), pour le rate-limit. */
+async function clientIp(): Promise<string> {
+  const hdrs = await headers();
+  return (
+    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    hdrs.get("x-real-ip") ||
+    "local"
+  );
+}
 
 /** Valide une destination de redirection interne (évite les redirections ouvertes). */
 function safeInternalPath(raw: string): string {
@@ -26,6 +37,20 @@ export async function registerUser(
   _prev: RegisterState,
   formData: FormData,
 ): Promise<RegisterState> {
+  // Anti-abus : limite les créations de compte (et donc l'énumération d'emails)
+  // à 5 tentatives / 15 min par IP.
+  purgeExpired();
+  const { allowed, retryAfter } = rateLimit(
+    `register:${await clientIp()}`,
+    5,
+    15 * 60_000,
+  );
+  if (!allowed) {
+    return {
+      error: `Trop de tentatives. Réessaie dans ${Math.ceil(retryAfter / 60)} min.`,
+    };
+  }
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name") || undefined,
     email: formData.get("email"),
@@ -43,7 +68,7 @@ export async function registerUser(
     return { error: "Un compte existe déjà avec cet email." };
   }
 
-  const passwordHash = await bcrypt.hash(password, 10);
+  const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
   // Modèle freemium : le nouveau compte démarre en Gratuit (bridé). Premium
   // uniquement après un paiement réussi.

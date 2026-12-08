@@ -125,8 +125,12 @@ export async function startCheckout(
   }
 }
 
-/** Vérifie et active un paiement (appelé par la page de retour, idempotent). */
-export async function activatePaymentById(
+/**
+ * Vérifie et active un paiement auprès de FedaPay (idempotent). Interne, SANS
+ * contrôle d'accès : réservé au cron de réconciliation. Pour un appel déclenché
+ * par un utilisateur, passer par `activatePaymentById` qui vérifie la propriété.
+ */
+async function verifyAndActivatePayment(
   paymentId: string,
 ): Promise<{ ok: boolean; status: string }> {
   const payment = await prisma.payment.findUnique({ where: { id: paymentId } });
@@ -158,6 +162,29 @@ export async function activatePaymentById(
 }
 
 /**
+ * Vérifie et active un paiement (appelé par la page de retour, idempotent).
+ * N'active que les paiements de l'utilisateur connecté (ou via l'admin), pour
+ * éviter qu'on sonde ou déclenche le paiement d'un autre compte.
+ */
+export async function activatePaymentById(
+  paymentId: string,
+): Promise<{ ok: boolean; status: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, status: "non authentifié" };
+
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
+    select: { userId: true },
+  });
+  if (!payment) return { ok: false, status: "introuvable" };
+  if (payment.userId !== session.user.id && !isAdmin(session.user.email)) {
+    return { ok: false, status: "introuvable" };
+  }
+
+  return verifyAndActivatePayment(paymentId);
+}
+
+/**
  * Filet de sécurité : reprend les paiements encore PENDING (qui ont un id
  * FedaPay) et les réconcilie contre FedaPay. Active ceux passés « approved »,
  * annule ceux déclinés/expirés. Couvre les cas où le webhook n'est pas
@@ -184,7 +211,7 @@ export async function reconcilePendingPayments(
   let approved = 0;
   for (const p of pendings) {
     try {
-      const r = await activatePaymentById(p.id);
+      const r = await verifyAndActivatePayment(p.id);
       if (r.ok && r.status === "approved") approved += 1;
     } catch {
       // On continue : un paiement en erreur ne doit pas bloquer les autres.

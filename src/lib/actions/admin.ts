@@ -7,6 +7,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isAdmin } from "@/lib/admin";
 import { CURRENCY_CODES } from "@/lib/currencies";
+import { BCRYPT_ROUNDS, passwordSchema } from "@/lib/security";
 import type { ActionResult } from "@/lib/actions/transactions";
 
 async function requireAdmin() {
@@ -70,7 +71,7 @@ export async function updateUserAdmin(
 
 const resetSchema = z.object({
   userId: z.string().min(1),
-  password: z.string().min(6, "6 caractères minimum"),
+  password: passwordSchema,
 });
 
 /** Réinitialise le mot de passe d'un compte. */
@@ -85,7 +86,7 @@ export async function resetUserPassword(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalide" };
   }
 
-  const passwordHash = await bcrypt.hash(parsed.data.password, 10);
+  const passwordHash = await bcrypt.hash(parsed.data.password, BCRYPT_ROUNDS);
   try {
     await prisma.user.update({
       where: { id: parsed.data.userId },
