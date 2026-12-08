@@ -50,6 +50,7 @@ export async function materializeRecurring(userId: string): Promise<void> {
       date: Date;
       categoryId: string | null;
       accountId: string | null;
+      recurringId: string;
     }[] = [];
     let next = new Date(r.nextRunAt);
     let guard = 0;
@@ -64,6 +65,8 @@ export async function materializeRecurring(userId: string): Promise<void> {
         date: new Date(next),
         categoryId: r.categoryId,
         accountId: r.accountId,
+        // Garde le lien vers la récurrence pour pouvoir annuler plus tard.
+        recurringId: r.id,
       });
       next = advanceDate(next, r.frequency as Frequency);
       guard++;
@@ -85,6 +88,9 @@ function revalidateAll() {
   revalidatePath("/recurrences");
   revalidatePath("/operations");
   revalidatePath("/statistiques");
+  // Supprimer des opérations générées change aussi soldes de comptes et budgets.
+  revalidatePath("/comptes");
+  revalidatePath("/budgets");
 }
 
 const recurringInput = z.object({
@@ -207,15 +213,33 @@ export async function toggleRecurring(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Supprime une récurrence (les opérations déjà générées sont conservées). */
-export async function deleteRecurring(id: string): Promise<ActionResult> {
+/**
+ * Supprime une récurrence.
+ * - deleteGenerated = false : garde les opérations déjà générées (le solde ne bouge pas).
+ * - deleteGenerated = true  : supprime aussi les opérations générées (rétablit le solde).
+ */
+export async function deleteRecurring(
+  id: string,
+  deleteGenerated = false,
+): Promise<ActionResult> {
   const userId = await requireUserId();
   const r = await prisma.recurringTransaction.findFirst({
     where: { id, userId },
     select: { id: true },
   });
   if (!r) return { ok: false, error: "Introuvable" };
-  await prisma.recurringTransaction.delete({ where: { id: r.id } });
+
+  if (deleteGenerated) {
+    // D'abord les opérations générées (rétablit le solde), puis la récurrence, en une transaction.
+    await prisma.$transaction([
+      prisma.transaction.deleteMany({ where: { recurringId: r.id, userId } }),
+      prisma.recurringTransaction.delete({ where: { id: r.id } }),
+    ]);
+  } else {
+    // onDelete: SetNull détache les opérations générées sans les supprimer.
+    await prisma.recurringTransaction.delete({ where: { id: r.id } });
+  }
+
   revalidateAll();
   return { ok: true };
 }

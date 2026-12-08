@@ -306,17 +306,23 @@ model Transaction {
   accountId   String?
   // Lie les deux jambes d'un même virement (TRANSFER_IN + TRANSFER_OUT).
   transferId  String?
+  // Récurrence qui a généré cette opération (null = opération saisie à la main).
+  // onDelete: SetNull — supprimer la récurrence n'efface pas l'opération par
+  // défaut ; la suppression des opérations générées est explicite (choix de l'utilisateur).
+  recurringId String?
   createdAt   DateTime        @default(now())
 
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  account  Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  Category?             @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  account   Account?              @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  recurring RecurringTransaction? @relation(fields: [recurringId], references: [id], onDelete: SetNull)
 
   @@index([userId, date])
   @@index([userId, type])
   @@index([categoryId])
   @@index([accountId])
   @@index([transferId])
+  @@index([recurringId])
 }
 
 /// Opération récurrente (Premium) : modèle qui génère automatiquement des
@@ -339,6 +345,8 @@ model RecurringTransaction {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   category Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   account  Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  // Opérations réelles générées par cette récurrence.
+  generated Transaction[]
 
   @@index([userId])
   @@index([nextRunAt])

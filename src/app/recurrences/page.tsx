@@ -56,6 +56,7 @@ export default async function RecurrencesPage() {
       include: {
         category: { select: { name: true, color: true, icon: true } },
         account: { select: { name: true } },
+        _count: { select: { generated: true } },
       },
     }),
   ]);
@@ -72,6 +73,7 @@ export default async function RecurrencesPage() {
     categoryColor: r.category?.color ?? null,
     categoryIcon: r.category?.icon ?? null,
     accountName: r.account?.name ?? null,
+    generatedCount: r._count.generated,
   }));
 
   return (

@@ -38,6 +38,7 @@ export type RecurringView = {
   categoryColor: string | null;
   categoryIcon: string | null;
   accountName: string | null;
+  generatedCount: number;
 };
 
 const FREQ_LABEL: Record<RecurringView["frequency"], string> = {
@@ -288,15 +289,28 @@ function RecurringRow({ r, currency }: { r: RecurringView; currency: string }) {
   });
 
   async function onDelete() {
+    const count = r.generatedCount;
+    // Par défaut on rétablit le solde (on supprime aussi les opérations générées).
+    let deleteGenerated = count > 0;
     const ok = await confirm({
       title: "Supprimer la récurrence",
-      message: `« ${title} » ne sera plus générée. Les opérations déjà créées restent.`,
+      message: `« ${title} » ne sera plus générée.`,
       confirmLabel: "Supprimer",
       tone: "danger",
+      checkbox:
+        count > 0
+          ? {
+              label: `Supprimer aussi les ${count} opération${count > 1 ? "s" : ""} déjà générée${count > 1 ? "s" : ""} (rétablit le solde). Sinon, décoche pour les conserver.`,
+              defaultChecked: true,
+              onConfirm: (checked) => {
+                deleteGenerated = checked;
+              },
+            }
+          : undefined,
     });
     if (!ok) return;
     start(async () => {
-      await deleteRecurring(r.id);
+      await deleteRecurring(r.id, deleteGenerated);
     });
   }
 

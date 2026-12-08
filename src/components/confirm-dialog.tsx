@@ -20,6 +20,16 @@ export type ConfirmOptions = {
   confirmLabel?: string;
   cancelLabel?: string;
   tone?: ConfirmTone;
+  /**
+   * Case à cocher optionnelle affichée au-dessus des boutons. Son état final
+   * (au moment de confirmer) est transmis via `onConfirm`. La valeur de retour
+   * de `confirm()` reste un simple booléen (confirmé ou non).
+   */
+  checkbox?: {
+    label: string;
+    defaultChecked?: boolean;
+    onConfirm?: (checked: boolean) => void;
+  };
 };
 
 type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
@@ -82,10 +92,17 @@ function ConfirmModal({
     confirmLabel = "Confirmer",
     cancelLabel = "Annuler",
     tone = "danger",
+    checkbox,
   } = options;
 
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [checked, setChecked] = useState(checkbox?.defaultChecked ?? false);
+
+  function handleConfirm() {
+    if (checkbox) checkbox.onConfirm?.(checked);
+    onConfirm();
+  }
 
   useEffect(() => setMounted(true), []);
 
@@ -153,6 +170,18 @@ function ConfirmModal({
           <p className="mt-1.5 text-sm text-muted">{message}</p>
         </div>
 
+        {checkbox && (
+          <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface-muted p-3.5 text-left text-sm">
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--danger)]"
+            />
+            <span className="text-foreground">{checkbox.label}</span>
+          </label>
+        )}
+
         <div className="mt-6 flex gap-3">
           <Button
             type="button"
@@ -166,7 +195,7 @@ function ConfirmModal({
             type="button"
             variant={tone === "danger" ? "danger" : "primary"}
             className="flex-1"
-            onClick={onConfirm}
+            onClick={handleConfirm}
             autoFocus
           >
             {confirmLabel}
