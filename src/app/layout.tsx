@@ -13,6 +13,11 @@ export const metadata: Metadata = {
   title: "MonBudget",
   description: "Suivez vos entrées et dépenses en quelques clics.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
   appleWebApp: {
     capable: true,
     title: "MonBudget",
