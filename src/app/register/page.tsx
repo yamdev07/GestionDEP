@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Wallet, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { auth } from "@/auth";
 import { Card } from "@/components/ui";
+import { LogoMark } from "@/components/logo";
 import { PLANS, PLAN_LABELS, type PlanKey } from "@/lib/plans";
 import { RegisterForm } from "./register-form";
 
@@ -34,9 +35,9 @@ export default async function RegisterPage({
           <Link
             href="/"
             aria-label="Accueil"
-            className="gradient-primary flex h-12 w-12 items-center justify-center rounded-2xl text-white transition hover:opacity-90"
+            className="transition hover:opacity-90"
           >
-            <Wallet className="h-6 w-6" />
+            <LogoMark size={56} />
           </Link>
           <div>
             <h1 className="text-2xl font-bold">Créer un compte</h1>
