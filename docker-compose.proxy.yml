@@ -34,6 +34,8 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?Definis AUTH_SECRET dans .env}
       AUTH_URL: https://${DOMAIN:?Definis DOMAIN dans .env}
       AUTH_TRUST_HOST: "true"
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       FEDAPAY_SECRET_KEY: ${FEDAPAY_SECRET_KEY:-}
       FEDAPAY_ENVIRONMENT: ${FEDAPAY_ENVIRONMENT:-sandbox}

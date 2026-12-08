@@ -26,6 +26,8 @@ services:
       AUTH_SECRET: ${AUTH_SECRET:?Définis AUTH_SECRET dans un fichier .env à côté du docker-compose.yml}
       AUTH_URL: ${AUTH_URL:-http://localhost:3000}
       AUTH_TRUST_HOST: "true"
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       FEDAPAY_SECRET_KEY: ${FEDAPAY_SECRET_KEY:-}
       FEDAPAY_ENVIRONMENT: ${FEDAPAY_ENVIRONMENT:-sandbox}
