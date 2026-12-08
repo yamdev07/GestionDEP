@@ -6,6 +6,7 @@ import {
   PiggyBank,
   Landmark,
   Pencil,
+  FolderKanban,
   ArrowRight,
   Check,
   Crown,
@@ -35,6 +36,11 @@ const FEATURES = [
     icon: PiggyBank,
     title: "Suivez vos économies",
     text: "Mettez de l'argent de côté pour réaliser vos projets.",
+  },
+  {
+    icon: FolderKanban,
+    title: "Gérez vos projets",
+    text: "Créez une enveloppe de budget pour chaque projet et suivez les dépenses qui s'y rapportent.",
   },
   {
     icon: PieChart,
@@ -115,6 +121,7 @@ const PRICING: {
     features: [
       "Comptes illimités",
       "Dépenses et revenus illimités",
+      "Projets avec budget illimités",
       "Limites de dépenses par catégorie",
       "Historique de vos dépenses",
       "Résumés détaillés",
