@@ -1,4 +1,5 @@
 import * as React from "react";
+import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.ComponentProps<"div">) {
@@ -16,12 +17,17 @@ export function Card({ className, ...props }: React.ComponentProps<"div">) {
 type ButtonProps = React.ComponentProps<"button"> & {
   variant?: "primary" | "ghost" | "danger" | "outline";
   size?: "md" | "lg" | "icon";
+  /** Affiche un spinner et désactive le bouton pendant une action en cours. */
+  loading?: boolean;
 };
 
 export function Button({
   className,
   variant = "primary",
   size = "md",
+  loading = false,
+  disabled,
+  children,
   ...props
 }: ButtonProps) {
   const variants: Record<string, string> = {
@@ -38,14 +44,20 @@ export function Button({
   };
   return (
     <button
+      aria-busy={loading || undefined}
+      disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
+        // active:scale-* = retour tactile immédiat ; touch-manipulation évite le délai mobile.
+        "inline-flex select-none touch-manipulation items-center justify-center gap-2 rounded-xl font-medium transition active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
         variants[variant],
         sizes[size],
         className,
       )}
       {...props}
-    />
+    >
+      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+      {children}
+    </button>
   );
 }
 

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import "./globals.css";
 import { ConfirmProvider } from "@/components/confirm-dialog";
+import { RouteProgress } from "@/components/route-progress";
 
 const appSans = Manrope({
   variable: "--font-app-sans",
@@ -40,6 +41,7 @@ export default function RootLayout({
   return (
     <html lang="fr" className={`${appSans.variable} h-full antialiased`}>
       <body className="min-h-full">
+        <RouteProgress />
         <ConfirmProvider>{children}</ConfirmProvider>
       </body>
     </html>

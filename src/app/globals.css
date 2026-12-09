@@ -69,3 +69,20 @@ input[type="number"]::-webkit-inner-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* Retour tactile propre : pas de surbrillance bleue au tap, pas de délai de
+   double-tap sur les éléments cliquables (sensation « native »). */
+a,
+button,
+label,
+summary,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Léger enfoncement au clic sur les liens qui agissent comme des boutons
+   (cartes, lignes, onglets) — retour immédiat « j'ai bien cliqué ». */
+a:active {
+  transform: scale(0.99);
+}
