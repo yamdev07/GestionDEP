@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
+import { Bell, User } from "lucide-react";
 import { BottomNav, TopNavLinks } from "@/components/nav";
 import { Logo } from "@/components/logo";
 import { requireAppAccess } from "@/lib/access";
@@ -26,13 +26,23 @@ export async function AppShell({
           <TopNavLinks />
         </nav>
 
-        <Link
-          href="/operations"
-          title="Opérations"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-surface-muted hover:text-foreground"
-        >
-          <Bell className="h-5 w-5" />
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link
+            href="/operations"
+            title="Opérations"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-muted transition hover:bg-surface-muted hover:text-foreground"
+          >
+            <Bell className="h-5 w-5" />
+          </Link>
+          <Link
+            href="/profil"
+            title="Mon profil"
+            aria-label="Mon profil"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-muted text-foreground transition hover:bg-surface"
+          >
+            <User className="h-5 w-5" />
+          </Link>
+        </div>
       </header>
 
       {/* Contenu */}

@@ -2,33 +2,25 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Home,
-  BarChart3,
-  ScrollText,
-  Target,
-  User,
-  Plus,
-  LayoutGrid,
-} from "lucide-react";
+import { Home, BarChart3, ScrollText, Target, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 // Liens complets (barre du haut, sur grand écran).
+// Le profil est accessible via l'avatar en haut à droite de l'en-tête.
 const LINKS = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/journal", label: "Historique", icon: ScrollText },
   { href: "/statistiques", label: "Analyse", icon: BarChart3 },
   { href: "/budgets", label: "Mes limites", icon: Target },
-  { href: "/profil", label: "Mon profil", icon: User },
 ];
 
-// Barre du bas (mobile) : 4 entrées équilibrées autour du bouton « + » central.
-// « Plus » mène au profil, qui regroupe limites, comptes, épargne, récurrences…
+// Barre du bas (mobile) : 4 entrées équilibrées (2 + 2) autour du bouton « + »
+// central. Le profil est dans l'en-tête (avatar), pas ici.
 const BOTTOM = [
   { href: "/", label: "Accueil", icon: Home },
   { href: "/journal", label: "Historique", icon: ScrollText },
   { href: "/statistiques", label: "Analyse", icon: BarChart3 },
-  { href: "/profil", label: "Plus", icon: LayoutGrid },
+  { href: "/budgets", label: "Limites", icon: Target },
 ];
 
 function isActive(pathname: string, href: string) {
