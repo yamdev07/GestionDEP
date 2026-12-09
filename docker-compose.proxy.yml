@@ -5,8 +5,13 @@
 # proxy existant qui redirige https://gestiondep.sellvantix.com -> 127.0.0.1:3000.
 #
 # Prérequis : fichier .env avec DOMAIN, DB_PASSWORD, AUTH_SECRET.
-# Lancement :
-#   docker compose -f docker-compose.proxy.yml up -d --build
+#
+# L'image de l'app est construite par GitHub Actions et publiée dans GHCR :
+# le VPS ne compile plus rien, il télécharge l'image prête. Une seule fois,
+# authentifie le VPS à GHCR : docker login ghcr.io -u yamdev07
+# Déploiement (après que la CI a publié la nouvelle image) :
+#   docker compose -f docker-compose.proxy.yml up -d
+# (pull_policy: always récupère automatiquement la dernière image)
 services:
   db:
     image: postgres:16-alpine
@@ -24,7 +29,8 @@ services:
       retries: 10
 
   app:
-    build: .
+    image: ghcr.io/yamdev07/gestiondep:latest
+    pull_policy: always
     restart: unless-stopped
     depends_on:
       db:
